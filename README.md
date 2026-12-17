@@ -1,18 +1,17 @@
 # Ajith Joshy · Portfolio
 
-A one-page portfolio with a continuous 3D scroll: each block rolls in and out as
-if the page were wrapped round a drum, while a field of contribution-graph
-squares flies past behind it.
+A one-page portfolio that flows as you scroll: each section fades up into place,
+groups follow one after another, and the portrait drifts gently behind the name.
 
 - Plain HTML, CSS and JavaScript. No build step, no dependencies.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
-- With reduced motion turned on, or without JavaScript, it falls back to a normal flat page.
+- With reduced motion turned on, or without JavaScript, everything simply shows.
 
 ## Edit
 
 - Text and projects: `index.html`
 - Colours and type: the variables at the top of `style.css`
-- 3D motion (drum tilt, portrait depth, squares, card tilt): `main.js`
+- Scroll animations: the `data-reveal` and `data-stagger` attributes in `index.html`, timings in `style.css`
 
 ## Run locally
 
