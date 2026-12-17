@@ -1,52 +1,42 @@
-// Flowing page animations: content fades up into place as it scrolls into
-// view (once), groups follow one after another, and the portrait drifts a
-// little slower than the page. With reduced motion, everything just shows.
+// Light touches for a normal scrolling page: content fades in gently the first
+// time it scrolls into view, the menu highlights the section you're reading,
+// and the header gets a hairline once you've scrolled.
 (() => {
   const root = document.documentElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bar = document.getElementById('progress');
-  const sections = [...document.querySelectorAll('.frame')];
-  const rail = [...document.querySelectorAll('.rail a')];
-  const portrait = document.getElementById('portrait');
+  const header = document.querySelector('.site-header');
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
 
-  // Section dots and progress line: cheap, and fine with reduced motion too.
   let ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      const y = window.scrollY;
-      const vh = window.innerHeight;
-      let active = 0;
-      sections.forEach((s, i) => { if (s.offsetTop - vh * 0.45 <= y) active = i; });
-      rail.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${sections[active].id}`));
-      const max = root.scrollHeight - vh;
-      bar.style.width = `${max > 0 ? Math.min(1, y / max) * 100 : 0}%`;
-      if (portrait && !reduce && y < vh * 1.5) {
-        portrait.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
-      }
-    });
+  function update() {
+    ticking = false;
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 8);
+    let active = -1;
+    sections.forEach((s, i) => { if (s && s.offsetTop - window.innerHeight * 0.4 <= y) active = i; });
+    if (window.innerHeight + y >= root.scrollHeight - 4) active = sections.length - 1;
+    links.forEach((a, i) => a.classList.toggle('on', i === active));
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
 
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !('IntersectionObserver' in window)) return;
   root.classList.add('anim');
 
-  // Stagger the children of each group.
   document.querySelectorAll('[data-stagger]').forEach((group) => {
-    [...group.children].forEach((child, i) => child.style.setProperty('--d', `${Math.min(i * 0.07, 0.9)}s`));
+    [...group.children].forEach((child, i) => child.style.setProperty('--d', `${Math.min(i * 0.05, 0.6)}s`));
   });
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
     });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
   document.querySelectorAll('[data-reveal], [data-stagger]').forEach((el) => io.observe(el));
 })();

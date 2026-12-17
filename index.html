@@ -14,121 +14,129 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#contact">Skip to contact</a>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header class="bar">
-    <a class="mark" href="#intro" aria-label="Ajith Joshy, back to top">AJ</a>
-    <nav class="rail" aria-label="Sections">
-      <a href="#intro" data-label="Intro"></a>
-      <a href="#about" data-label="About"></a>
-      <a href="#craft" data-label="Craft"></a>
-      <a href="#stack" data-label="Stack"></a>
-      <a href="#work" data-label="Work"></a>
-      <a href="#contact" data-label="Contact"></a>
-    </nav>
-    <span class="where">Kerala, India</span>
+  <header class="site-header" id="top">
+    <div class="wrap header-row">
+      <a class="brand" href="#top"><span class="brand-full">Ajith Joshy</span><span class="brand-short" aria-hidden="true">AJ</span></a>
+      <nav aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#stack">Stack</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-
-      <section class="frame hero" id="intro">
-        <figure class="portrait" id="portrait">
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow load">Developer · Kerala, India</p>
+          <h1 class="load">Ajith <em>Joshy</em></h1>
+          <p class="lede load">I build AI, deep learning and trading tools, and turn experiments into things people can use.</p>
+          <p class="actions load">
+            <a class="btn btn-solid" href="#work">See my work</a>
+            <a class="btn btn-line" href="https://github.com/joshyajith863">GitHub <span aria-hidden="true">↗</span></a>
+          </p>
+        </div>
+        <figure class="portrait load">
           <picture>
             <source srcset="img/ajith.webp" type="image/webp">
             <img src="img/ajith.jpg" alt="Portrait of Ajith Joshy" width="880" height="1100" fetchpriority="high">
           </picture>
         </figure>
-        <div class="hero-text" id="heroText">
-          <p class="kicker">Portfolio <span class="dash"></span> 2026</p>
-          <h1><span class="line"><span>Ajith</span></span><span class="line"><em>Joshy</em></span></h1>
-          <p class="lede">Developer building AI, deep learning<br>and trading tools.</p>
-          <p class="hint" aria-hidden="true"><span class="hint-line"></span>Scroll to explore</p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap two-col">
+        <div data-reveal>
+          <p class="label">About</p>
+          <h2>I like problems that sit between <em>data</em> and <em>decisions.</em></h2>
         </div>
-      </section>
-
-      <section class="frame" id="about">
-        <p class="kicker" data-reveal><span class="num">01</span> <span class="dash"></span> About</p>
-        <h2 data-reveal>I like problems that<br>sit between <em>data</em><br>and <em>decisions.</em></h2>
-        <p class="body" data-reveal>I'm Ajith, a developer from Kerala, India. I train models, take apart how markets move,
-          and turn what I learn into small, useful tools: a liquidity sweeper for new traders,
-          spatial models, an AI planner for the day.</p>
-      </section>
-
-      <section class="frame" id="craft">
-        <p class="kicker" data-reveal><span class="num">02</span> <span class="dash"></span> Craft</p>
-        <div class="trio" data-stagger>
-          <article>
-            <span class="glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <h3>Machine learning</h3>
-            <p>Deep learning labs, spatial models and experiments, from notebook to something that runs.</p>
-          </article>
-          <article>
-            <span class="glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <h3>Market tools</h3>
-            <p>Code that reads price action, finds liquidity sweeps and explains them to beginners.</p>
-          </article>
-          <article>
-            <span class="glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <h3>Everyday software</h3>
-            <p>Desktop widgets and AI assistants that remove one small annoyance at a time.</p>
-          </article>
+        <div>
+          <p class="body" data-reveal>I'm Ajith, a developer from Kerala, India. I train models, study how markets move,
+            and turn what I learn into small, useful tools: a liquidity sweeper for new traders,
+            spatial models, an AI planner for the day.</p>
+          <ul class="craft" data-stagger>
+            <li><h3>Machine learning</h3><p>Deep learning labs and spatial models, from notebook to something that runs.</p></li>
+            <li><h3>Market tools</h3><p>Code that reads price action, finds liquidity sweeps and explains them to beginners.</p></li>
+            <li><h3>Everyday software</h3><p>Desktop widgets and AI assistants that remove small annoyances.</p></li>
+          </ul>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="frame" id="stack">
-        <p class="kicker" data-reveal><span class="num">03</span> <span class="dash"></span> Stack</p>
-        <ul class="stack" data-stagger>
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="label">Work</p>
+            <h2>Selected <em>projects</em></h2>
+          </div>
+          <a class="text-link" href="https://github.com/joshyajith863?tab=repositories">All repositories <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="cards" data-stagger>
+          <a class="card" href="https://github.com/joshyajith863/Liquidity-Sweeper-for-beginners">
+            <h3>Liquidity Sweeper</h3>
+            <p>A beginner friendly tool that spots liquidity sweeps on price charts, and shows why they matter.</p>
+            <span class="tags"><span>Python</span><span>Trading</span><span>Finance</span></span>
+            <span class="card-go" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://github.com/joshyajith863/Spatial_model">
+            <h3>Spatial Model</h3>
+            <p>Experiments with models that learn from spatial data.</p>
+            <span class="tags"><span>Python</span><span>Machine learning</span><span>Research</span></span>
+            <span class="card-go" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://github.com/joshyajith863/nexus_to_do_ai">
+            <h3>Nexus</h3>
+            <p>A to-do app with an AI assistant that helps plan the day.</p>
+            <span class="tags"><span>JavaScript</span><span>AI</span><span>Productivity</span></span>
+            <span class="card-go" aria-hidden="true">↗</span>
+          </a>
+          <a class="card" href="https://github.com/joshyajith863/whatsapp-windows-widget">
+            <h3>WhatsApp Widget</h3>
+            <p>A small Windows desktop widget that keeps WhatsApp one click away.</p>
+            <span class="tags"><span>Desktop</span><span>Windows</span></span>
+            <span class="card-go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack">
+      <div class="wrap two-col">
+        <div data-reveal>
+          <p class="label">Stack</p>
+          <h2>Tools I <em>use</em></h2>
+        </div>
+        <ul class="pills" data-stagger>
           <li>Python</li><li>PyTorch</li><li>TensorFlow</li><li>Keras</li><li>scikit-learn</li>
           <li>NumPy</li><li>Pandas</li><li>Jupyter</li><li>JavaScript</li><li>HTML &amp; CSS</li>
           <li>C</li><li>Java</li><li>Git</li><li>Linux</li>
         </ul>
-      </section>
+      </div>
+    </section>
 
-      <section class="frame work" id="work">
-        <p class="kicker" data-reveal><span class="num">04</span> <span class="dash"></span> Selected work</p>
-        <div class="cards" data-stagger>
-          <a class="card" href="https://github.com/joshyajith863/Liquidity-Sweeper-for-beginners">
-            <span class="card-num">01</span>
-            <h3>Liquidity Sweeper</h3>
-            <p>A beginner friendly tool that spots liquidity sweeps on price charts, and shows why they matter.</p>
-            <span class="tags"><span>Python</span><span>Trading</span><span>Finance</span></span>
-            <span class="card-go">View on GitHub <span aria-hidden="true">↗</span></span>
-          </a>
-          <a class="card" href="https://github.com/joshyajith863/Spatial_model">
-            <span class="card-num">02</span>
-            <h3>Spatial Model</h3>
-            <p>Experiments with models that learn from spatial data.</p>
-            <span class="tags"><span>Python</span><span>Machine learning</span><span>Research</span></span>
-            <span class="card-go">View on GitHub <span aria-hidden="true">↗</span></span>
-          </a>
-          <a class="card" href="https://github.com/joshyajith863/nexus_to_do_ai">
-            <span class="card-num">03</span>
-            <h3>Nexus</h3>
-            <p>A to-do app with an AI assistant that helps plan the day.</p>
-            <span class="tags"><span>JavaScript</span><span>AI</span><span>Productivity</span></span>
-            <span class="card-go">View on GitHub <span aria-hidden="true">↗</span></span>
-          </a>
-          <a class="card" href="https://github.com/joshyajith863/whatsapp-windows-widget">
-            <span class="card-num">04</span>
-            <h3>WhatsApp Widget</h3>
-            <p>A small Windows desktop widget that keeps WhatsApp one click away.</p>
-            <span class="tags"><span>Desktop</span><span>Windows</span></span>
-            <span class="card-go">View on GitHub <span aria-hidden="true">↗</span></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="frame contact" id="contact">
-        <p class="kicker" data-reveal><span class="num">05</span> <span class="dash"></span> Contact</p>
-        <h2 data-reveal>Let's build<br><em>something.</em></h2>
-        <p class="links">
-          <a href="https://github.com/joshyajith863">GitHub <span aria-hidden="true">↗</span></a>
-        </p>
-        <p class="foot" data-reveal>© 2026 Ajith Joshy · Kerala, India</p>
-      </section>
+    <section class="section" id="contact">
+      <div class="wrap contact" data-reveal>
+        <p class="label">Contact</p>
+        <h2>Let's build <em>something.</em></h2>
+        <p class="body">Have a project, an idea or a question? Reach out on GitHub.</p>
+        <p class="actions"><a class="btn btn-solid" href="https://github.com/joshyajith863">Say hello on GitHub <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
   </main>
 
-  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 Ajith Joshy</span>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
   <script src="main.js"></script>
 </body>
 </html>

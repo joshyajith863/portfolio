@@ -1,7 +1,7 @@
 # Ajith Joshy · Portfolio
 
-A one-page portfolio that flows as you scroll: each section fades up into place,
-groups follow one after another, and the portrait drifts gently behind the name.
+A clean one-page portfolio: a sticky menu, compact sections that scroll like a
+normal web page, and a gentle fade as content comes into view.
 
 - Plain HTML, CSS and JavaScript. No build step, no dependencies.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
@@ -11,7 +11,7 @@ groups follow one after another, and the portrait drifts gently behind the name.
 
 - Text and projects: `index.html`
 - Colours and type: the variables at the top of `style.css`
-- Scroll animations: the `data-reveal` and `data-stagger` attributes in `index.html`, timings in `style.css`
+- Fade-in animations: the `data-reveal` and `data-stagger` attributes in `index.html`, timings in `style.css`
 
 ## Run locally
 
