@@ -62,6 +62,7 @@ a { color: inherit; text-decoration: none; }
   padding: 28px clamp(20px, 4vw, 56px);
   font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
   pointer-events: none;
+  background: linear-gradient(to bottom, rgba(11, 7, 8, 0.92) 30%, rgba(11, 7, 8, 0));
 }
 .bar > * { pointer-events: auto; }
 .mark {
@@ -161,42 +162,59 @@ h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 
 .progress { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 20; background: transparent; }
 .progress span { display: block; height: 100%; width: 0; background: var(--red); }
 
-/* ================= flat layout (no JS, reduced motion) ================= */
+/* ================= layout ================= */
+main { position: relative; z-index: 1; }
 .frame {
-  min-height: 100vh;
   display: flex; flex-direction: column; justify-content: center;
-  width: min(1100px, 100% - 40px); margin: 0 auto; padding: 120px 0;
+  width: min(1100px, 100% - 40px); margin: 0 auto;
+  padding: clamp(90px, 14vh, 160px) 0;
 }
-.dust { display: none; }
+.hero { min-height: 100vh; min-height: 100svh; }
+.contact { min-height: 90vh; }
 
-/* ================= 3D scroll layout ================= */
-.is-3d .stage {
-  position: fixed; inset: 0; overflow: hidden;
-  perspective: 900px; perspective-origin: 50% 50%;
+/* Rolling blocks: JS tilts each one in 3D as it crosses the screen. */
+.is-3d [data-roll] { will-change: transform, opacity; transform-origin: 50% 50%; }
+
+/* Fixed field of squares that the scroll flies through. */
+.space {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  perspective: 800px; display: none;
 }
-.is-3d .world {
-  position: absolute; inset: 0;
+.is-3d .space { display: block; }
+.dust { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.dust b { position: absolute; border-radius: 3px; background: var(--red); will-change: transform, opacity; }
+
+/* ---------- project cards ---------- */
+.cards {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px);
+  perspective: 1400px;
+}
+.card {
+  position: relative; display: flex; flex-direction: column;
+  min-height: 300px; padding: clamp(26px, 3vw, 40px);
+  border: 1px solid var(--line); border-radius: 6px;
+  background: linear-gradient(160deg, rgba(243, 234, 226, 0.045), rgba(243, 234, 226, 0.01));
   transform-style: preserve-3d;
-  will-change: transform;
+  transition: border-color 0.5s, background 0.5s;
 }
-.is-3d .frame {
-  position: absolute; left: 50%; top: 50%;
-  width: min(1100px, 100vw - 48px);
-  min-height: 0; margin: 0; padding: 0;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  will-change: transform, opacity;
+.card:hover, .card:focus-visible {
+  border-color: rgba(255, 90, 94, 0.45); outline: none;
+  background: linear-gradient(160deg, rgba(225, 20, 26, 0.10), rgba(243, 234, 226, 0.01));
 }
-.is-3d .frame:not(.on) { pointer-events: none; }
-.is-3d .work { width: min(960px, 100vw - 64px); }
-.is-3d .dust { display: block; position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
-.dust b {
-  position: absolute; width: 14px; height: 14px; border-radius: 3px;
-  background: var(--red); will-change: opacity;
+.card-num { font-size: 12px; letter-spacing: 0.22em; color: var(--red-soft); }
+.card h3 { font-size: clamp(32px, 3.4vw, 46px); margin: 18px 0 12px; transform: translateZ(40px); }
+.card p { color: var(--muted); max-width: 30em; transform: translateZ(24px); }
+.card .tags { margin-top: auto; padding-top: 28px; transform: translateZ(18px); }
+.card-go {
+  margin-top: 22px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ivory); transition: color 0.3s, letter-spacing 0.4s;
 }
+.card:hover .card-go { color: var(--red-soft); letter-spacing: 0.24em; }
 
 @media (max-width: 760px) {
   .rail { display: none; }
+  .cards { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
   .trio { grid-template-columns: 1fr; gap: 22px; }
   .trio article { padding-top: 16px; }
   .trio h3 { margin: 12px 0 4px; font-size: 24px; }
@@ -216,7 +234,7 @@ h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 
 .portrait {
   position: absolute; right: 0; top: 50%;
   width: min(400px, 36vw); aspect-ratio: 4 / 5;
-  translate: 0 -50%;
+  margin-top: calc(min(400px, 36vw) * -0.625);
   overflow: hidden; border-radius: 4px;
   background: var(--ink-2);
 }
@@ -235,9 +253,9 @@ h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 
   background: linear-gradient(to top, var(--ink) 0%, transparent 35%);
 }
 .portrait:hover img { filter: grayscale(0.35) contrast(1.05) brightness(0.92); }
-.is-3d .hero { transform-style: preserve-3d; }
-.is-3d .depth { transform-style: preserve-3d; }
+.portrait { will-change: transform; }
 
 @media (max-width: 760px) {
-  .portrait { width: 58vw; right: -6vw; top: 34%; opacity: 0.55; }
+  .portrait { width: 58vw; right: -6vw; top: 34%; margin-top: -36vw; }
+  .portrait img { opacity: 0.6; }
 }

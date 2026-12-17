@@ -1,157 +1,137 @@
-// 3D scroll: the page scrolls normally, and that scroll moves a camera forward
-// through sections placed one behind another in depth. Without JavaScript, or
-// with reduced motion turned on, the page stays a normal flat page.
+// Continuous 3D scroll. The page scrolls like any normal page; on top of that:
+//  - each block rolls in 3D as it enters and leaves the screen, as if the page
+//    were wrapped round a drum,
+//  - a field of squares behind the page flies past as you scroll,
+//  - the portrait sits on its own depth layer, and project cards tilt under the cursor.
+// With reduced motion turned on, or without JavaScript, the page stays flat.
 (() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reduce.matches) return;
+  document.documentElement.classList.add('is-3d');
 
-  const root = document.documentElement;
-  root.classList.add('is-3d');
-
-  const world = document.getElementById('world');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rolls = [...document.querySelectorAll('[data-roll]')].map((el) => ({ el, top: 0, h: 0, hx: 0, hy: 0, tx: 0, ty: 0 }));
+  const sections = [...document.querySelectorAll('.frame')];
+  const rail = [...document.querySelectorAll('.rail a')];
+  const portrait = document.getElementById('portrait');
+  const heroText = document.getElementById('heroText');
   const dust = document.getElementById('dust');
   const bar = document.getElementById('progress');
-  const frames = [...document.querySelectorAll('.frame')];
-  const rail = [...document.querySelectorAll('.rail a')];
 
-  const GAP = 1500; // distance between sections, in px of depth
-  let perFrame = 0; // px of scroll per section
-  let cam = 0; // current camera depth (smoothed)
-  let target = 0;
-  let mx = 0, my = 0, tx = 0, ty = 0; // pointer tilt
+  let vh = window.innerHeight;
+  let smooth = window.scrollY;
+  let mx = 0, my = 0, pmx = 0, pmy = 0;
+  let sectionTops = [];
 
-  // Each section's resting place: centred, the work pieces set slightly off-axis.
-  const place = frames.map((f, i) => {
-    let x = 0, ry = 0;
-    if (f.classList.contains('work')) {
-      const side = f.id.endsWith('1') || f.id.endsWith('3') ? -1 : 1;
-      x = side * 0.04;
-      ry = -side * 5;
-    }
-    return { z: -i * GAP, x, ry };
-  });
+  // Measure where everything sits in the page, with our own transforms removed.
+  function measure() {
+    vh = window.innerHeight;
+    rolls.forEach((r) => (r.el.style.transform = 'none'));
+    const y = window.scrollY;
+    rolls.forEach((r) => {
+      const b = r.el.getBoundingClientRect();
+      r.top = b.top + y;
+      r.h = b.height;
+    });
+    sectionTops = sections.map((s) => s.getBoundingClientRect().top + y);
+  }
 
-  const depthEls = frames.map((f) => [...f.querySelectorAll('.depth')]);
-  depthEls.flat().forEach((el) => {
-    el.style.transform = `translateZ(${el.dataset.depth || 0}px)`;
-  });
-
-  // Floating squares, the contribution graph scattered through space.
-  const shades = ['#5a0d12', '#9a1218', '#e1141a', '#ff5a5e', '#24100f'];
-  const specks = [];
-  const count = window.innerWidth < 760 ? 70 : 150;
-  let seed = 7;
+  // ---- the field of squares ----
+  const shades = ['#5a0d12', '#9a1218', '#e1141a', '#ff5a5e', '#3a1414'];
+  const DEPTH = 4200;
+  let seed = 11;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < count; i++) {
-    let x = (rand() - 0.5) * 3400;
-    let y = (rand() - 0.5) * 2000;
-    if (Math.abs(x) < 620 && Math.abs(y) < 420) x += x < 0 ? -620 : 620; // keep text clear
-    const z = 600 - rand() * (frames.length * GAP + 1200);
-    const s = 6 + rand() * 18;
+  const specks = [];
+  const n = window.innerWidth < 760 ? 60 : 130;
+  for (let i = 0; i < n; i++) {
+    let x = (rand() - 0.5) * 3000;
+    const y = (rand() - 0.5) * 1800;
+    if (Math.abs(x) < 380 && Math.abs(y) < 260) x += x < 0 ? -380 : 380;
+    const s = 5 + rand() * 16;
     const b = document.createElement('b');
     b.style.width = b.style.height = `${s}px`;
     b.style.background = shades[Math.floor(rand() * shades.length)];
-    b.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateZ(${rand() * 90}deg) rotateY(${rand() * 60}deg)`;
     dust.appendChild(b);
-    specks.push({ el: b, z, base: 0.25 + rand() * 0.55 });
+    specks.push({ el: b, x, y, z: rand() * DEPTH, rz: rand() * 90, ry: rand() * 70, spin: (rand() - 0.5) * 0.08, alpha: 0.2 + rand() * 0.5 });
   }
 
-  function layout() {
-    perFrame = Math.max(window.innerHeight * 1.15, 700);
-    document.body.style.height = `${(frames.length - 1) * perFrame + window.innerHeight}px`;
-    frames.forEach((f, i) => {
-      const p = place[i];
-      f.style.transform =
-        `translate(-50%, -50%) translate3d(${p.x * window.innerWidth}px, 0, ${p.z}px) rotateY(${p.ry}deg)`;
-    });
-    target = (window.scrollY / perFrame) * GAP;
-  }
+  function tick() {
+    const y = window.scrollY;
+    smooth += (y - smooth) * 0.1;
+    if (Math.abs(y - smooth) < 0.1) smooth = y;
+    pmx += (mx - pmx) * 0.06;
+    pmy += (my - pmy) * 0.06;
 
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-  function fadeFor(rel) {
-    // rel < 0: still ahead of the camera. rel > 0: passing behind it.
-    // Full at the focal plane, gone by ~85% of the way to the next section,
-    // so the section ahead never shows through the current one.
-    if (rel <= 0) return clamp((rel + GAP * 0.85) / (GAP * 0.6), 0, 1);
-    return clamp(1 - rel / 520, 0, 1);
-  }
-
-  let current = -1;
-  function frame() {
-    cam += (target - cam) * 0.085;
-    if (Math.abs(target - cam) < 0.05) cam = target;
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
-
-    world.style.transform = `rotateX(${(-my * 2.2).toFixed(3)}deg) rotateY(${(mx * 3.2).toFixed(3)}deg) translateZ(${cam.toFixed(2)}px)`;
-
-    let nearest = 0, best = Infinity;
-    frames.forEach((f, i) => {
-      const rel = place[i].z + cam;
-      const o = fadeFor(rel);
-      f.style.opacity = o.toFixed(3);
-      f.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-      if (Math.abs(rel) < best) { best = Math.abs(rel); nearest = i; }
-    });
-    if (nearest !== current) {
-      frames.forEach((f, i) => f.classList.toggle('on', i === nearest));
-      const id = frames[nearest].id;
-      rail.forEach((a) => {
-        const h = a.getAttribute('href').slice(1);
-        a.classList.toggle('on', h === id || (h === 'work-1' && id.startsWith('work')));
-      });
-      current = nearest;
+    // Blocks roll over the drum: flat in the middle of the screen, tilting and
+    // sinking back as they near the top or bottom edge.
+    for (const r of rolls) {
+      const centre = r.top + r.h / 2 - smooth;
+      if (centre < -vh * 0.6 || centre > vh * 1.6) continue;
+      const p = (centre - vh / 2) / (vh / 2); // -1 top edge, 0 middle, 1 bottom edge
+      const e = Math.sign(p) * clamp((Math.abs(p) - 0.3) / 0.8, 0, 1);
+      const ease = e * Math.abs(e);
+      r.hx += (r.tx - r.hx) * 0.12;
+      r.hy += (r.ty - r.hy) * 0.12;
+      r.el.style.transform =
+        `perspective(1100px) translateZ(${(-Math.abs(ease) * 180).toFixed(1)}px) ` +
+        `rotateX(${(-ease * 24 + r.hy).toFixed(2)}deg) rotateY(${r.hx.toFixed(2)}deg)`;
+      r.el.style.opacity = (1 - Math.abs(ease) * 0.9).toFixed(3);
     }
 
+    // The portrait sits deeper than the page: it drifts slower and turns with the cursor.
+    if (portrait) {
+      const t = Math.min(smooth, vh * 1.2);
+      portrait.style.transform =
+        `perspective(1000px) translate3d(0, ${(t * 0.32).toFixed(1)}px, ${(-t * 0.25).toFixed(1)}px) ` +
+        `rotateY(${(pmx * -9).toFixed(2)}deg) rotateX(${(pmy * 6).toFixed(2)}deg)`;
+      portrait.style.opacity = clamp(1 - smooth / (vh * 0.9), 0, 1).toFixed(3);
+    }
+    if (heroText) {
+      const t = Math.min(smooth, vh * 1.2);
+      heroText.style.transform = `perspective(1000px) translate3d(${(pmx * 10).toFixed(1)}px, ${(t * -0.12).toFixed(1)}px, ${(t * 0.12).toFixed(1)}px)`;
+      heroText.style.opacity = clamp(1 - smooth / (vh * 0.75), 0, 1).toFixed(3);
+    }
+
+    // Fly forward through the squares as the page scrolls.
+    const cam = smooth * 1.4;
     for (const s of specks) {
-      const rel = s.z + cam;
-      const o = rel > 0 ? clamp(1 - rel / 500, 0, 1) : clamp(1 + rel / (GAP * 2.2), 0, 1);
-      s.el.style.opacity = (o * s.base).toFixed(3);
+      const z = ((s.z + cam) % DEPTH) - DEPTH + 600; // -3600 (far) .. 600 (passing)
+      const fade = z > 0 ? clamp(1 - z / 600, 0, 1) : clamp(1 + z / 3600, 0, 1);
+      s.el.style.transform =
+        `translate3d(${(s.x + pmx * -60).toFixed(1)}px, ${(s.y + pmy * -40).toFixed(1)}px, ${z.toFixed(1)}px) rotateZ(${(s.rz + cam * s.spin).toFixed(1)}deg) rotateY(${s.ry}deg)`;
+      s.el.style.opacity = (fade * s.alpha).toFixed(3);
     }
 
-    const max = (frames.length - 1) * perFrame;
-    bar.style.width = `${clamp(window.scrollY / max, 0, 1) * 100}%`;
-    requestAnimationFrame(frame);
+    // Section dots and the progress line.
+    let active = 0;
+    sectionTops.forEach((t, i) => { if (t - vh * 0.45 <= y) active = i; });
+    const id = sections[active]?.id;
+    rail.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${id}`));
+    const max = document.documentElement.scrollHeight - vh;
+    bar.style.width = `${clamp(max > 0 ? y / max : 0, 0, 1) * 100}%`;
+
+    requestAnimationFrame(tick);
   }
 
-  function goTo(id) {
-    const i = frames.findIndex((f) => f.id === id);
-    if (i < 0) return false;
-    window.scrollTo({ top: i * perFrame, behavior: 'smooth' });
-    return true;
-  }
-
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    if (goTo(a.getAttribute('href').slice(1))) {
-      e.preventDefault();
-      history.replaceState(null, '', a.getAttribute('href'));
-    }
+  // Project cards tilt toward the cursor.
+  rolls.filter((r) => r.el.classList.contains('card')).forEach((r) => {
+    r.el.addEventListener('pointermove', (e) => {
+      const b = r.el.getBoundingClientRect();
+      r.tx = ((e.clientX - b.left) / b.width - 0.5) * 12;
+      r.ty = -((e.clientY - b.top) / b.height - 0.5) * 10;
+    });
+    r.el.addEventListener('pointerleave', () => { r.tx = 0; r.ty = 0; });
   });
 
-  // Keyboard users: tabbing into a section flies the camera to it.
-  document.addEventListener('focusin', (e) => {
-    const f = e.target.closest('.frame');
-    if (f && !f.classList.contains('on')) goTo(f.id);
-  });
-
-  window.addEventListener('scroll', () => { target = (window.scrollY / perFrame) * GAP; }, { passive: true });
-  window.addEventListener('resize', layout);
   window.addEventListener('pointermove', (e) => {
-    tx = e.clientX / window.innerWidth - 0.5;
-    ty = e.clientY / window.innerHeight - 0.5;
+    mx = e.clientX / window.innerWidth - 0.5;
+    my = e.clientY / window.innerHeight - 0.5;
   }, { passive: true });
-
-  // If the visitor turns on reduced motion mid-visit, fall back to the flat page.
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  document.fonts?.ready.then(measure);
   reduce.addEventListener('change', () => location.reload());
 
-  layout();
-  if (location.hash) {
-    const i = frames.findIndex((f) => f.id === location.hash.slice(1));
-    if (i > 0) window.scrollTo(0, i * perFrame);
-  }
-  target = cam = (window.scrollY / perFrame) * GAP;
-  requestAnimationFrame(frame);
+  measure();
+  requestAnimationFrame(tick);
 })();

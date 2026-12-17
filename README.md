@@ -1,7 +1,8 @@
 # Ajith Joshy · Portfolio
 
-A one-page portfolio with a 3D scroll: scrolling moves a camera forward through
-each section, past drifting contribution-graph squares.
+A one-page portfolio with a continuous 3D scroll: each block rolls in and out as
+if the page were wrapped round a drum, while a field of contribution-graph
+squares flies past behind it.
 
 - Plain HTML, CSS and JavaScript. No build step, no dependencies.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
@@ -11,7 +12,7 @@ each section, past drifting contribution-graph squares.
 
 - Text and projects: `index.html`
 - Colours and type: the variables at the top of `style.css`
-- 3D motion (section spacing, camera easing, squares): `main.js`
+- 3D motion (drum tilt, portrait depth, squares, card tilt): `main.js`
 
 ## Run locally
 
