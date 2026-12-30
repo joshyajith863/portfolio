@@ -16,9 +16,15 @@
 
   <!-- The 3D clock, drawn by clock.js as a watermark behind the page. -->
   <canvas class="clock" id="clock" aria-hidden="true"></canvas>
+  <!-- Drifting smoke in the empty space, drawn by gas.js. -->
+  <canvas class="gas" id="gas" aria-hidden="true"></canvas>
 
   <div class="page">
     <header class="head">
+      <div class="me" id="me">
+        <img src="portrait.webp" alt="Portrait of Ajith Joshy" width="900" height="1083">
+        <canvas aria-hidden="true"></canvas>
+      </div>
       <p class="eyebrow">Resume</p>
       <h1>Ajith <em>Joshy</em></h1>
       <p class="role">Developer · AI, deep learning &amp; trading tools</p>
@@ -33,7 +39,7 @@
       </p>
     </header>
 
-    <section class="block">
+    <section class="block" id="summary">
       <h2>Summary</h2>
       <p>Developer from Kerala, India, working where data meets decisions. I train and test deep
         learning models, study how markets move, and turn what I learn into small, practical
@@ -44,8 +50,8 @@
       <h2>Skills</h2>
       <dl class="skills">
         <div><dt>Languages</dt><dd>Python, C, Java, JavaScript, HTML &amp; CSS</dd></div>
-        <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, Keras, scikit-learn, NumPy, Pandas</dd></div>
-        <div><dt>Tools</dt><dd>Jupyter, Google Colab, Git, GitHub, Linux</dd></div>
+        <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, Keras, scikit-learn, XGBoost, OpenCV, NumPy, Pandas</dd></div>
+        <div><dt>Tools</dt><dd>FastAPI, Jupyter, Google Colab, Git, GitHub, Linux</dd></div>
       </dl>
     </section>
 

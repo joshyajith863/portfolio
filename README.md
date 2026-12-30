@@ -11,12 +11,15 @@ normal web page, and a gentle fade as content comes into view.
 
 `resume/` is a black resume page with a 3D watch dial behind it as a watermark, its
 right half coming out of the left edge of the screen. Projects are fetched live from
-the GitHub API in the visitor's browser (public repos, newest first, no forks, up to
-12), one hand each. To change what a project says, edit its description, topics or
-website on GitHub.
+the GitHub API in the visitor's browser (public repos, newest first, no empty repos or forks,
+up to 12), one hand each. Each project's text comes from its description, README,
+languages and latest commits, so edit those on GitHub to change it.
 
 - `resume/resume.js`: GitHub data and the project list
+- `resume/details.js`: the README text, languages and recent work of each project
 - `resume/clock.js`: the 3D clock (colours, sizes and speed)
+- `resume/gas.js`: the smoke in the background
+- `resume/portrait.js`: the photo forming out of the smoke (`resume/portrait.webp`)
 - `resume/vendor/three.js`: a subset of three.js (MIT License)
 
 ## Edit

@@ -1,28 +1,34 @@
 // The resume's projects come live from the GitHub API, nothing is hard-coded.
 // Each one becomes an entry in the list and a hand on the clock (clock.js), and
 // scrolling the list turns the clock so the project being read is at 3 o'clock.
+import { loadDetails } from './details.js';
+
 (() => {
   const USER = 'joshyajith863';
   const MAX_HANDS = 12;
   const CACHE_MS = 30 * 60 * 1000;
+  const DETAILS_MS = 12 * 60 * 60 * 1000;
 
   const $ = (id) => document.getElementById(id);
   const list = $('projectList');
   const note = $('liveNote');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('year').textContent = new Date().getFullYear();
-  $('printBtn').addEventListener('click', () => window.print());
+  $('printBtn').addEventListener('click', async () => {
+    await Promise.all([...waiting].map(([, load]) => load())); // the PDF gets every detail too
+    window.print();
+  });
   $('toTop').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0 }); });
 
   // ---------------------------------------------------------------- GitHub
 
   // Fetch with a short cache, so reloading doesn't eat GitHub's hourly limit
   // and a brief outage still shows the last known projects.
-  async function github(path) {
+  async function github(path, keep = path.startsWith('/repos/') ? DETAILS_MS : CACHE_MS) {
     const key = `gh:${path}`;
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* storage off */ }
-    if (saved && Date.now() - saved.t < CACHE_MS) return saved.data;
+    if (saved && Date.now() - saved.t < keep) return saved.data;
     try {
       const res = await fetch(`https://api.github.com${path}`, { headers: { Accept: 'application/vnd.github+json' } });
       if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
@@ -33,6 +39,12 @@
       if (saved) return saved.data;
       throw err;
     }
+  }
+
+  // READMEs come from GitHub's file server, which doesn't count toward that limit.
+  async function readme(repo) {
+    const res = await fetch(`https://raw.githubusercontent.com/${repo.full_name}/HEAD/README.md`);
+    return res.ok ? res.text() : '';
   }
 
   const COLORS = {
@@ -58,16 +70,25 @@
     return d;
   }
 
+  const waiting = new Map(); // projects whose details haven't been asked for yet
+
   function renderList(projects) {
     list.replaceChildren(...projects.map((r, i) => {
-      const li = el('li', 'proj');
+      const row = el('li', 'proj');
+      const li = el('div', 'id');
+      const box = el('div', 'more');
+      row.append(li, box);
+      waiting.set(row, () => {
+        waiting.delete(row);
+        return loadDetails({ repo: r, box, github, readme, el, langDot, monthYear }).then(highlight);
+      });
       li.append(el('span', 'num', String(i + 1).padStart(2, '0')));
       const h = el('h3');
       const a = el('a', null, pretty(r.name));
       a.href = r.html_url;
       h.append(a);
       li.append(h);
-      if (r.description) li.append(el('p', null, r.description));
+      if (r.description) box.append(el('p', 'lead', r.description));
       const meta = el('div', 'meta');
       if (r.language) {
         const l = el('span');
@@ -88,8 +109,14 @@
         r.topics.slice(0, 6).forEach((x) => t.append(el('span', null, x)));
         li.append(t);
       }
-      return li;
+      return row;
     }));
+    const near = new IntersectionObserver((seen) => seen.forEach((e) => {
+      if (!e.isIntersecting) return;
+      near.unobserve(e.target);
+      waiting.get(e.target)?.();
+    }), { rootMargin: '900px 0px' });
+    waiting.forEach((_, row) => near.observe(row));
   }
 
   function renderStats(user, repos) {
@@ -144,9 +171,18 @@
   // ---------------------------------------------------------------- start
 
   list.replaceChildren(...[0, 1, 2].map(() => el('li', 'skeleton')));
+  import('./gas.js')
+    .then((m) => m.startGas($('gas'), document.querySelector('.page'), reduce))
+    .catch((err) => console.warn('Smoke not available:', err));
+
+  // Without WebGL the plain photo simply stays in place.
+  import('./portrait.js')
+    .then((m) => m.startPortrait($('me').querySelector('canvas'), $('me').querySelector('img'), reduce))
+    .catch((err) => console.warn('Portrait effect not available:', err));
+
   Promise.all([github(`/users/${USER}`), github(`/users/${USER}/repos?per_page=100&sort=pushed`)])
     .then(([user, repos]) => {
-      const own = repos.filter((r) => !r.fork && !r.archived && r.name.toLowerCase() !== USER.toLowerCase());
+      const own = repos.filter((r) => !r.fork && !r.archived && r.size > 0 && r.name.toLowerCase() !== USER.toLowerCase());
       own.sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
       const projects = own.slice(0, MAX_HANDS);
       renderStats(user, own);

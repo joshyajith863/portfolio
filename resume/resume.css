@@ -24,6 +24,8 @@
   --lume: #7dffd0;
   --serif: "Instrument Serif", "Times New Roman", serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --left: max(32vw, 55vh);              /* where the text starts */
+  --me: clamp(320px, 35vw, 560px);      /* portrait width */
   --ease: cubic-bezier(.22, .7, .2, 1);
 }
 
@@ -44,8 +46,9 @@ ul, ol { list-style: none; }
 /* ================= page ================= */
 .page {
   position: relative; z-index: 2;
-  margin-left: max(32vw, 55vh);
-  width: min(620px, 100vw - max(32vw, 55vh) - 40px);
+  margin-left: var(--left);
+  width: min(980px, 100vw - var(--left) - 48px);
+  container-type: inline-size;
   padding: clamp(56px, 9vh, 96px) 0 64px;
 }
 
@@ -134,11 +137,50 @@ h3 { font-size: 24px; line-height: 1.15; }
   mask-image: linear-gradient(to right, #000 0, #000 47vh, rgba(0, 0, 0, .26) 56vh);
 }
 .clock.ready { opacity: 1; }
+.gas {
+  position: fixed; left: 0; top: 0; z-index: 1;
+  width: 100vw; height: 100vh; height: 100lvh;
+  pointer-events: none; opacity: 0; transition: opacity 2.4s ease;
+}
+.gas.ready { opacity: 1; }
+
+/* what GitHub says about each project */
+.more { margin-top: 14px; font-size: 15px; }
+.more p { margin: 0 0 10px; }
+.more .lead, .more .aka { color: var(--ink); }
+.more .aka { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.25; }
+.bar { display: flex; gap: 2px; height: 4px; margin-top: 16px; border-radius: 2px; overflow: hidden; }
+.bar i { display: block; min-width: 3px; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.more h4 { margin-top: 18px; font: 500 13px/1.4 var(--sans); color: var(--muted); }
+.work li { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.work li:last-child { border-bottom: 0; }
+.work time { flex: none; font-size: 13px; color: var(--muted); }
+#summary { max-width: 620px; }
+
+/* ================= the portrait ================= */
+/* Sits in the space to the right of the name, behind the text. */
+.head { position: relative; }
+.head > :not(.me) { position: relative; z-index: 1; }
+.me {
+  position: absolute; z-index: 0; top: -36px; width: var(--me); aspect-ratio: 900 / 1083;
+  left: calc(min(100vw - var(--me), var(--left) + 620px - var(--me) * .3) - var(--left));
+  pointer-events: none;
+}
+.me img, .me canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.me img {
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 45%);
+  mask-image: linear-gradient(to top, transparent 4%, #000 45%);
+}
+.me canvas, .me.smoke img { opacity: 0; }
+.me.smoke canvas { opacity: 1; }
+.block { position: relative; z-index: 1; }
 
 /* ================= small screens ================= */
 @media (max-width: 900px) {
   .page { width: auto; margin: 0 auto; padding-left: 20px; padding-right: 20px; max-width: 620px; }
   .clock.ready { opacity: 0.42; }
+  .me { position: relative; left: 0; top: 0; width: min(86vw, 380px); margin: -34px auto -96px; }
   .clock { -webkit-mask-image: none; mask-image: none; }
   .skills div { grid-template-columns: 1fr; gap: 2px; }
 }
@@ -149,19 +191,32 @@ h3 { font-size: 24px; line-height: 1.15; }
 }
 
 /* ================= print / PDF ================= */
+/* Room to spare: names on the left, the story on the right. */
+@container (min-width: 760px) {
+  .proj { display: grid; grid-template-columns: 250px 1fr; gap: 0 48px; padding: 34px 0; }
+  .proj::before { top: 34px; bottom: 34px; }
+  .more { margin-top: 0; }
+  .skills { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .skills div { grid-template-columns: 1fr; gap: 4px; align-content: start; }
+}
+
 @media print {
   @page { size: A4; margin: 16mm; }
   :root { --ink: #111; --text: #333; --muted: #666; --line: #ddd; --panel: none; }
   html, body { background: #fff; color-scheme: light; }
   h1 { background: none; color: #111; }
   .proj.on h3 a { color: inherit; }
-  .clock, .no-print, .skip { display: none !important; }
+  .clock, .gas, .me, .no-print, .skip { display: none !important; }
   .page { width: auto; margin: 0; padding: 0; }
   h1 { font-size: 44px; }
   .block { margin-top: 22px; padding-top: 14px; break-inside: avoid-page; }
   #projects { break-inside: auto; }
   h2 { font-size: 22px; margin-bottom: 8px; }
-  .proj { padding: 7px 0; break-inside: avoid; }
+  .proj { display: block; padding: 7px 0; break-inside: avoid; }
+  .more { margin-top: 3px; font-size: 12px; }
+  .more p { margin-bottom: 3px; }
+  .more .aka { font-size: 14px; }
+  .more h4, .work, .bar { display: none; }
   .proj h3 { font-size: 17px; }
   .proj .num, .live { display: none; }
   .meta { margin-top: 2px; }
