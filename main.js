@@ -4,7 +4,7 @@
 (() => {
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
-  const links = [...document.querySelectorAll('nav a')];
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
   const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
 
   let ticking = false;

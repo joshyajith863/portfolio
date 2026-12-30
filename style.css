@@ -213,7 +213,7 @@ h1 em, h2 em { font-style: italic; color: var(--red-soft); }
   .wrap { width: calc(100% - 36px); }
   .brand-full { display: none; }
   .brand-short { display: inline; }
-  nav a { padding: 8px 10px; font-size: 14px; }
+  nav a { padding: 8px 8px; font-size: 13px; }
   .portrait { max-width: 220px; }
   .card { padding: 26px; }
 }

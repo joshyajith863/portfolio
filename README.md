@@ -7,6 +7,13 @@ normal web page, and a gentle fade as content comes into view.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
 - With reduced motion turned on, or without JavaScript, everything simply shows.
 
+## Resume
+
+`resume/` is a white resume page with a 3D clock behind it. Its projects are fetched
+live from the GitHub API in the visitor's browser (public repos, newest first, no
+forks, up to 12), one clock hand per project. To change what a project says, edit
+its description, topics or website on GitHub.
+
 ## Edit
 
 - Text and projects: `index.html`
