@@ -64,8 +64,8 @@ h1 {
 h2 { font-size: 30px; line-height: 1.1; margin-bottom: 16px; }
 h3 { font-size: 24px; line-height: 1.15; }
 .role { margin-top: 16px; font-size: 18px; color: var(--ink); }
-.contact { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 15px; color: var(--muted); }
-.contact li + li::before { content: "·"; margin-right: 18px; color: #4c545b; }
+.contact { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; font-size: 15px; color: var(--muted); }
+.contact li + li::before { content: "·"; margin-right: 12px; color: #4c545b; }
 .contact a { text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color .25s, color .25s; }
 .contact a:hover { color: var(--lume); border-color: var(--lume); }
 .muted { color: var(--muted); }
@@ -176,6 +176,11 @@ h3 { font-size: 24px; line-height: 1.15; }
 .me.smoke canvas { opacity: 1; }
 .block { position: relative; z-index: 1; }
 
+.paper { display: none; } /* full addresses, for the PDF only */
+@media (min-width: 901px) {
+  .role, .contact { max-width: calc(100vw - var(--left) - var(--me) * .8); } /* stops short of the photo */
+}
+
 /* ================= small screens ================= */
 @media (max-width: 900px) {
   .page { width: auto; margin: 0 auto; padding-left: 20px; padding-right: 20px; max-width: 620px; }
@@ -226,5 +231,7 @@ h3 { font-size: 24px; line-height: 1.15; }
   .proj.on { padding-left: 0; }
   .proj::before { display: none; }
   .contact a { border: 0; }
+  .contact { max-width: none; font-size: 12px; }
+  .paper { display: inline; }
   .foot { margin-top: 24px; }
 }
