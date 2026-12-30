@@ -167,7 +167,7 @@ export async function startClock(canvas, names, reading, reduce) {
     const h = makeHand(0.375, 0.0135, 0.03, 0.12);
     if (names[i]) {
       const { t, ratio } = nameTexture(names[i]);
-      const height = Math.min(0.05, 0.36 / ratio);
+      const height = Math.min(0.05, 0.32 / ratio);
       h.nameMat = new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: STEEL_TEXT.clone() });
       h.name = new Mesh(plane, h.nameMat);
       h.name.scale.set(height * ratio, height, 1);

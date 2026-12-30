@@ -44,8 +44,8 @@ ul, ol { list-style: none; }
 /* ================= page ================= */
 .page {
   position: relative; z-index: 2;
-  margin-left: max(37vw, 66vh);
-  width: min(620px, 100vw - max(37vw, 66vh) - 40px);
+  margin-left: max(32vw, 55vh);
+  width: min(620px, 100vw - max(32vw, 55vh) - 40px);
   padding: clamp(56px, 9vh, 96px) 0 64px;
 }
 
@@ -130,8 +130,8 @@ h3 { font-size: 24px; line-height: 1.15; }
   position: fixed; left: 0; top: 0; z-index: 1;
   width: 100vw; height: 100vh; height: 100lvh;
   pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 52vh, rgba(0, 0, 0, .3) 70vh);
-  mask-image: linear-gradient(to right, #000 0, #000 52vh, rgba(0, 0, 0, .3) 70vh);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 47vh, rgba(0, 0, 0, .26) 56vh);
+  mask-image: linear-gradient(to right, #000 0, #000 47vh, rgba(0, 0, 0, .26) 56vh);
 }
 .clock.ready { opacity: 1; }
 
