@@ -5,6 +5,9 @@ normal web page, and a gentle fade as content comes into view.
 
 - Plain HTML, CSS and JavaScript. No build step.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
+- Opens with a loading screen: a white outline of my face, drawn in smoke, that gathers,
+  holds while the page loads, then blows away (`intro.js`, outline in `img/face-lines.webp`).
+  A click, tap or key skips it.
 - With reduced motion turned on, or without JavaScript, everything simply shows.
 
 ## Resume

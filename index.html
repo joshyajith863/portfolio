@@ -12,8 +12,17 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1' fill='%23e1141a'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1' fill='%235a0d12'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1' fill='%239a1218'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1' fill='%23ff5a5e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="img/face-lines.webp" as="image" type="image/webp">
+  <script>
+    // Turn on the smoke intro before anything is drawn, so the page never flashes first.
+    // Skipped with reduced motion, and without JavaScript the page simply shows.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on');
+  </script>
 </head>
 <body>
+  <!-- Loading screen: my face drawn in smoke by intro.js -->
+  <div class="intro" id="intro" aria-hidden="true"><canvas></canvas></div>
+
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
@@ -139,5 +148,6 @@
   </footer>
 
   <script src="main.js"></script>
+  <script type="module" src="intro.js"></script>
 </body>
 </html>
