@@ -9,10 +9,12 @@ normal web page, and a gentle fade as content comes into view.
 
 ## Resume
 
-`resume/` is a black resume page with a 3D watch dial behind it as a watermark, its
-right half coming out of the left edge of the screen. Projects are fetched live from
+`resume/` is a black resume page with a 3D wall clock behind it as a watermark, its
+right half coming out of the left edge of the screen. The page drives the time: the
+minute hand makes one turn per project and points at the one being read, and the hour
+hand moves on to that project's numeral. Projects are fetched live from
 the GitHub API in the visitor's browser (public repos, newest first, no empty repos or forks,
-up to 12), one hand each. Each project's text comes from its description, README,
+up to 12). Each project's text comes from its description, README,
 languages and latest commits, so edit those on GitHub to change it.
 
 - `resume/resume.js`: GitHub data and the project list

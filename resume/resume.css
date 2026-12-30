@@ -133,8 +133,8 @@ h3 { font-size: 24px; line-height: 1.15; }
   position: fixed; left: 0; top: 0; z-index: 1;
   width: 100vw; height: 100vh; height: 100lvh;
   pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 47vh, rgba(0, 0, 0, .26) 56vh);
-  mask-image: linear-gradient(to right, #000 0, #000 47vh, rgba(0, 0, 0, .26) 56vh);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 49vh, rgba(0, 0, 0, .24) 57vh);
+  mask-image: linear-gradient(to right, #000 0, #000 49vh, rgba(0, 0, 0, .24) 57vh);
 }
 .clock.ready { opacity: 1; }
 .gas {
@@ -179,7 +179,7 @@ h3 { font-size: 24px; line-height: 1.15; }
 /* ================= small screens ================= */
 @media (max-width: 900px) {
   .page { width: auto; margin: 0 auto; padding-left: 20px; padding-right: 20px; max-width: 620px; }
-  .clock.ready { opacity: 0.42; }
+  .clock.ready { opacity: 0.26; }
   .me { position: relative; left: 0; top: 0; width: min(86vw, 380px); margin: -34px auto -96px; }
   .clock { -webkit-mask-image: none; mask-image: none; }
   .skills div { grid-template-columns: 1fr; gap: 2px; }

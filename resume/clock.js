@@ -1,53 +1,47 @@
-// The watermark behind the resume: a large black watch dial whose centre sits on
-// the left edge of the screen, so only its right half shows. Polished steel hands
-// with a luminous strip turn as the page scrolls. Every GitHub project has a hand,
-// and the one being read glows as it reaches 3 o'clock and points at its entry.
+// The watermark behind the resume: a large black wall clock whose centre sits on
+// the left edge of the screen, so only its right half shows. Roman numerals, brass
+// hands and a brass rim, modelled in 3D.
+//
+// The page drives the time. The minute hand makes one turn per GitHub project and
+// is at 3 o'clock, pointing at the entry, whenever a project is in the middle of
+// the screen. The hour hand moves on one hour each time: project 1 is I o'clock,
+// project 2 is II, and that numeral lights up.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, BoxGeometry,
-  RingGeometry, CircleGeometry, CylinderGeometry, SphereGeometry, BufferGeometry,
-  Float32BufferAttribute, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture,
-  PMREMGenerator, Color, AdditiveBlending, DoubleSide, BackSide,
-  ACESFilmicToneMapping, InstancedMesh, Object3D,
+  RingGeometry, CircleGeometry, CylinderGeometry, TorusGeometry, ExtrudeGeometry, Shape,
+  MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, PMREMGenerator, Color,
+  AdditiveBlending, DoubleSide, BackSide, ACESFilmicToneMapping, InstancedMesh, Object3D,
 } from './vendor/three.js';
 
-const LUME = new Color('#7dffd0');
-const LUME_REST = new Color('#1d5c49');
+const TURN = Math.PI * 2;
 const FOV = 28;
+const LUME = new Color('#3fe6ac');
+const NUMERALS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
-// A dark room with a few long softboxes, the way watches are photographed. This
-// is what the steel reflects, so the hands glint as they turn.
+// A dark room with a few softboxes, the way watches are photographed. This is
+// what the metal reflects, so the hands glint as they turn.
 function studio(renderer) {
   const room = new Scene();
-  room.add(new Mesh(new BoxGeometry(20, 20, 20), new MeshBasicMaterial({ color: '#23292e', side: BackSide })));
+  room.add(new Mesh(new BoxGeometry(20, 20, 20), new MeshBasicMaterial({ color: '#2b2a28', side: BackSide })));
   const box = (w, h, x, y, z, power, tint) => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(tint).multiplyScalar(power), side: DoubleSide }));
     m.position.set(x, y, z);
     m.lookAt(0, 0, 0);
     room.add(m);
   };
-  box(9, 2.2, 0, 8, 5, 9, '#f4f8ff');
-  box(2, 9, 8, 1, 5, 5, '#dfeaff');
-  box(2, 8, -8, -1, 6, 3, '#cfe0f5');
-  box(8, 1.6, 1, -8, 5, 3, '#cfe9e2');
-  box(3, 3, 6, 6, 5, 3.2, '#eef4fa');
-  box(3, 3, -6, 6, 5, 2.2, '#e4edf6');
-  box(3, 3, 6, -6, 5, 1.8, '#d6e4ee');
-  box(3, 3, -6, -6, 5, 1.4, '#d6e4ee');
+  box(9, 2.4, 0, 8, 5, 9, '#fffaf0');
+  box(2, 9, 8, 1, 5, 5, '#fff6e6');
+  box(2, 8, -8, -1, 6, 3, '#e6eef5');
+  box(8, 1.6, 1, -8, 5, 3, '#dcefe8');
+  // Lights in front of the dial, with dark gaps between them. As the room turns,
+  // these are the bands of light that glide over the flat, polished faces.
+  box(1.6, 9, 3.4, 1.5, 9, 4.2, '#fff3df');
+  box(0.7, 8, 0.6, 2, 9.4, 2.6, '#f3f6fa');
+  box(3, 5, -4.5, 3, 8, 1.1, '#e9eef2');
   const pmrem = new PMREMGenerator(renderer);
   const map = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
   return map;
-}
-
-// A faceted (dauphine) hand: two polished slopes meeting at a central ridge.
-// Unit length along +x, so one shape can be scaled to any size.
-function handGeometry(tail, half, ridge) {
-  const s = 0.13;
-  const T = [-tail, 0, 0], U = [s, half, 0], D = [s, -half, 0], P = [1, 0, 0], R = [s, 0, ridge];
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute([T, R, U, U, R, P, T, D, R, D, P, R].flat(), 3));
-  g.computeVertexNormals(); // no shared vertices, so every facet stays crisp
-  return g;
 }
 
 function softGlow() {
@@ -56,14 +50,62 @@ function softGlow() {
   const x = c.getContext('2d');
   x.scale(4, 1);
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,.5)');
-  g.addColorStop(0.2, 'rgba(255,255,255,.22)');
-  g.addColorStop(0.5, 'rgba(255,255,255,.055)');
-  g.addColorStop(0.75, 'rgba(255,255,255,.012)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
+  [[0, 0.5], [0.2, 0.22], [0.5, 0.055], [0.75, 0.012], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(255,255,255,${a})`));
   x.fillStyle = g;
   x.fillRect(0, 0, 64, 64);
   return new CanvasTexture(c);
+}
+
+function polygon(points) {
+  const s = new Shape();
+  points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  s.closePath();
+  return s;
+}
+const solid = (shapes, depth, bevel) => new ExtrudeGeometry(shapes, {
+  depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 24,
+});
+
+// Roman numerals built from strokes: heavy stems, light diagonals, thin serifs.
+function numeral(text) {
+  const H = 0.098, heavy = 0.0135, light = 0.0045, serif = 0.0035, out = 0.0085;
+  const width = { I: 0.044, V: 0.09, X: 0.092 };
+  const shapes = [];
+  const stroke = (x0, y0, x1, y1, w) => shapes.push(polygon([[x0 - w, y0], [x0 + w, y0], [x1 + w, y1], [x1 - w, y1]]));
+  const foot = (x, w, side) => shapes.push(polygon([[x - w - out, side * H - serif], [x + w + out, side * H - serif], [x + w + out, side * H + serif], [x - w - out, side * H + serif]]));
+  let x = -[...text].reduce((n, c) => n + width[c], 0) / 2;
+  for (const c of text) {
+    const m = x + width[c] / 2;
+    if (c === 'I') {
+      stroke(m, -H, m, H, heavy);
+      foot(m, heavy, 1); foot(m, heavy, -1);
+    } else if (c === 'V') {
+      stroke(m - 0.027, H, m + 0.002, -H, heavy);
+      stroke(m + 0.029, H, m + 0.008, -H, light);
+      foot(m - 0.027, heavy, 1); foot(m + 0.029, light, 1);
+    } else {
+      stroke(m - 0.027, H, m + 0.027, -H, heavy);
+      stroke(m + 0.03, H, m - 0.03, -H, light);
+      foot(m - 0.027, heavy, 1); foot(m + 0.03, light, 1); foot(m + 0.027, heavy, -1); foot(m - 0.03, light, -1);
+    }
+    x += width[c];
+  }
+  return solid(shapes, 0.007, 0.0022);
+}
+
+// The leaf-shaped hour hand, drawn along +x.
+function leafHand() {
+  const s = new Shape();
+  s.moveTo(-0.03, -0.0115);
+  s.lineTo(0.232, -0.0085);
+  s.bezierCurveTo(0.236, -0.026, 0.256, -0.037, 0.281, -0.036);
+  s.bezierCurveTo(0.326, -0.034, 0.338, -0.0085, 0.412, -0.0045);
+  s.lineTo(0.412, 0.0045);
+  s.bezierCurveTo(0.338, 0.0085, 0.326, 0.034, 0.281, 0.036);
+  s.bezierCurveTo(0.256, 0.037, 0.236, 0.026, 0.232, 0.0085);
+  s.lineTo(-0.03, 0.0115);
+  s.closePath();
+  return s;
 }
 
 // projects: how many there are. reading(): which one is being read, as a fraction.
@@ -71,139 +113,159 @@ export function startClock(canvas, projects, reading, reduce) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
+  scene.environmentIntensity = reduce ? 1 : 0;
   scene.environment = studio(renderer);
   const camera = new PerspectiveCamera(FOV, 1, 10, 10000);
 
-  const steel = new MeshStandardMaterial({ color: '#c9d0d6', metalness: 1, roughness: 0.2, side: DoubleSide });
-  const darkSteel = new MeshStandardMaterial({ color: '#4a5157', metalness: 1, roughness: 0.34, side: DoubleSide });
-  const black = new MeshStandardMaterial({ color: '#08090a', metalness: 1, roughness: 0.42 });
-  const glow = softGlow();
+  const brass = new MeshStandardMaterial({ color: '#d3b983', metalness: 1, roughness: 0.27 });
+  const oldBrass = new MeshStandardMaterial({ color: '#8d7850', metalness: 1, roughness: 0.4 });
+  const silver = new MeshStandardMaterial({ color: '#8b867b', metalness: 0.95, roughness: 0.42, side: DoubleSide });
+  const black = new MeshStandardMaterial({ color: '#070707', metalness: 1, roughness: 0.42 });
+  const lacquer = new MeshStandardMaterial({ color: '#15151a', metalness: 1, roughness: 0.22 });
 
-  // Everything is built at radius 1 and scaled to the window.
+  // Everything is built at radius 1 (the brass rim) and scaled to the window.
   const clock = new Group();
   clock.rotation.order = 'YXZ'; // keeps 3 o'clock level however the dial leans
   scene.add(clock);
-  clock.add(new Mesh(new CircleGeometry(1.04, 128), black));
-
-  const ring = (r, w, z, mat) => {
-    const m = new Mesh(new RingGeometry(r - w / 2, r + w / 2, 200), mat);
+  const add = (geometry, material, z = 0) => {
+    const m = new Mesh(geometry, material);
     m.position.z = z;
     clock.add(m);
+    return m;
   };
-  ring(1.03, 0.022, 0.012, darkSteel);
-  ring(0.8, 0.0025, 0.004, darkSteel);
-  ring(0.385, 0.0025, 0.004, darkSteel);
+  add(new CircleGeometry(1.1, 128), black);
+  add(new TorusGeometry(0.945, 0.045, 24, 200), lacquer, 0.01);
+  add(new TorusGeometry(1.0, 0.0085, 16, 240), brass, 0.052);
+  add(new TorusGeometry(1.055, 0.045, 24, 200), lacquer, 0.02);
+  add(new TorusGeometry(1.104, 0.004, 12, 240), oldBrass, 0.03);
 
-  // Minute track, plus twelve raised steel markers with luminous inserts.
+  // Minute track: two fine rings, a bar for every minute, a pearl for every hour.
+  add(new RingGeometry(0.8, 0.8028, 240), silver, 0.004);
+  add(new RingGeometry(0.832, 0.8348, 240), silver, 0.004);
   const o = new Object3D();
-  const track = new InstancedMesh(new PlaneGeometry(0.03, 0.0028), darkSteel, 240);
-  for (let i = 0; i < 240; i++) {
-    const a = (i / 240) * Math.PI * 2;
-    o.position.set(Math.cos(a) * 0.965, Math.sin(a) * 0.965, 0.004);
-    o.rotation.z = a;
-    o.scale.set(i % 4 ? 0.5 : 1, 1, 1);
-    o.updateMatrix();
-    track.setMatrixAt(i, o.matrix);
-  }
-  clock.add(track);
-  const batons = new InstancedMesh(new BoxGeometry(0.085, 0.016, 0.018), steel, 12);
-  const inserts = new InstancedMesh(new PlaneGeometry(0.066, 0.006), new MeshBasicMaterial({ color: '#2a7d65', toneMapped: false }), 12);
-  o.scale.set(1, 1, 1);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    o.rotation.z = a;
-    o.position.set(Math.cos(a) * 0.875, Math.sin(a) * 0.875, 0.01);
-    o.updateMatrix();
-    batons.setMatrixAt(i, o.matrix);
-    o.position.z = 0.0196;
-    o.updateMatrix();
-    inserts.setMatrixAt(i, o.matrix);
-  }
-  clock.add(batons, inserts);
+  const repeat = (geometry, n, radius, skip) => {
+    const set = new InstancedMesh(geometry, silver, n);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TURN;
+      o.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0.005);
+      o.rotation.z = a;
+      o.scale.setScalar(skip && i % skip === 0 ? 0.0001 : 1);
+      o.updateMatrix();
+      set.setMatrixAt(i, o.matrix);
+    }
+    clock.add(set);
+  };
+  repeat(new PlaneGeometry(0.032, 0.0026), 60, 0.8174, 5);
+  const pearl = new Shape();
+  pearl.moveTo(-0.021, 0);
+  pearl.bezierCurveTo(-0.006, -0.003, -0.004, -0.0125, 0.006, -0.0125);
+  pearl.bezierCurveTo(0.019, -0.0125, 0.019, 0.0125, 0.006, 0.0125);
+  pearl.bezierCurveTo(-0.004, 0.0125, -0.006, 0.003, -0.021, 0);
+  repeat(solid(pearl, 0.003, 0.002), 12, 0.819);
+  repeat(new CircleGeometry(0.0052, 20), 60, 0.425, 5);
+  repeat(solid(polygon([[-0.016, 0], [0, -0.0085], [0.016, 0], [0, 0.0085]]), 0.002, 0.0015), 12, 0.425);
 
-  const plane = new PlaneGeometry(1, 1);
-  function makeHand(length, width, z, tail) {
-    const g = new Group();
-    const body = new Mesh(handGeometry(tail, width / length, (width / length) * 0.62), steel);
-    body.scale.setScalar(length);
-    const lumeMat = new MeshBasicMaterial({ color: LUME_REST.clone(), toneMapped: false });
-    const lume = new Mesh(plane, lumeMat);
-    lume.scale.set(length * 0.5, Math.max(width * 0.24, 0.0026), 1);
-    lume.position.set(length * 0.47, 0, width * 0.62 + 0.001);
-    const haloMat = new MeshBasicMaterial({ map: glow, color: '#2fe0a4', toneMapped: false, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false });
-    const halo = new Mesh(plane, haloMat);
-    halo.scale.set(length * 1.15, 0.16, 1);
-    halo.position.set(length * 0.52, 0, width + 0.004);
-    g.add(body, lume, halo);
-    g.position.z = z;
-    clock.add(g);
-    return { g, lumeMat, haloMat };
-  }
+  const numerals = NUMERALS.map((text, hour) => {
+    const mat = new MeshStandardMaterial({ color: '#cfc7b6', metalness: 1, roughness: 0.24, emissive: LUME, emissiveIntensity: 0 });
+    const m = new Mesh(numeral(text), mat);
+    const a = TURN / 4 - (hour / 12) * TURN;
+    m.position.set(Math.cos(a) * 0.665, Math.sin(a) * 0.665, 0.004);
+    m.rotation.z = a - TURN / 4; // every numeral stands with its foot toward the centre
+    clock.add(m);
+    return mat;
+  });
 
-  // One slim hand per project (or twelve plain ones if GitHub is unreachable).
-  const count = projects || 12;
-  const step = (Math.PI * 2) / count;
-  const hands = Array.from({ length: count }, () => makeHand(0.375, 0.0135, 0.03, 0.12));
+  const hour = add(solid(leafHand(), 0.006, 0.0035), brass, 0.035);
+  const minuteMat = brass.clone();
+  minuteMat.emissive = LUME;
+  minuteMat.emissiveIntensity = 0;
+  const minute = add(solid(polygon([[-0.05, -0.0125], [0.625, -0.0052], [0.625, 0.0052], [-0.05, 0.0125]]), 0.006, 0.0035), minuteMat, 0.056);
+  const second = add(solid(polygon([[-0.13, -0.0055], [0.6, -0.0018], [0.6, 0.0018], [-0.13, 0.0055]]), 0.002, 0.001), oldBrass, 0.078);
+  const halo = new Mesh(new PlaneGeometry(0.72, 0.15), new MeshBasicMaterial({
+    map: softGlow(), color: LUME, toneMapped: false, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false,
+  }));
+  halo.position.set(0.33, 0, 0.012);
+  minute.add(halo);
 
-  const hour = makeHand(0.25, 0.034, 0.062, 0.2);
-  const minute = makeHand(0.36, 0.025, 0.094, 0.2);
-  for (const h of [hour, minute]) { h.lumeMat.color.set('#46c49c'); h.haloMat.opacity = 0.3; }
-
-  const hub = new Mesh(new CylinderGeometry(0.03, 0.034, 0.12, 64), steel);
-  hub.rotation.x = Math.PI / 2;
-  hub.position.z = 0.06;
-  const cap = new Mesh(new SphereGeometry(0.022, 48, 24), steel);
-  cap.position.z = 0.118;
-  clock.add(hub, cap);
+  const post = add(new CylinderGeometry(0.043, 0.046, 0.03, 64), brass, 0.045);
+  const cap = add(new CylinderGeometry(0.027, 0.03, 0.03, 64), oldBrass, 0.088);
+  post.rotation.x = cap.rotation.x = Math.PI / 2;
 
   // -------------------------------------------------------------- motion
 
   let dirty = true;
+  let base = 1;
   function size() {
     const w = window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
-    const phone = w <= 900;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.position.z = h / 2 / Math.tan((FOV * Math.PI) / 360); // 1 unit = 1 pixel
     camera.updateProjectionMatrix();
-    clock.scale.setScalar(h * (phone ? 0.46 : 0.72));
+    base = h * (w <= 900 ? 0.46 : 0.69);
     clock.position.x = -w / 2; // the centre rides on the left edge
     dirty = true;
   }
 
-  let f = reading() - (reduce ? 0 : 1.4); // swings into place on load
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  let f = reading();              // hour hand
+  let m = f - (reduce ? 0 : 0.6); // minute hand: swings into place on load
   let y = window.scrollY;
   let px = 0, py = 0, mx = 0, my = 0;
+  let last = performance.now();
+  const opened = last;
 
-  function frame() {
+  function frame(now) {
     requestAnimationFrame(frame);
-    const goalF = reading();
+    if (now - last < 12) return;
+    const goal = reading();
     const goalY = window.scrollY;
-    const k = reduce ? 1 : 0.075;
-    const moving = Math.abs(goalF - f) > 0.0004 || Math.abs(goalY - y) > 0.2 || Math.abs(mx - px) + Math.abs(my - py) > 0.001;
-    if (!moving && !dirty) return; // nothing changed: let the GPU rest
+    const seconds = (Date.now() / 1000) % 60;
+    const moving = Math.abs(goal - m) > 0.0003 || Math.abs(goal - f) > 0.0003 || Math.abs(goalY - y) > 0.2
+      || Math.abs(mx - px) + Math.abs(my - py) > 0.001;
+    if (!moving && !dirty && (reduce || now - last < 32)) return; // idle: 30 frames a second is enough
     dirty = false;
-    f += (goalF - f) * k;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const k = reduce ? 1 : 1 - Math.exp(-dt * 5);
+
+    // On a long scroll, skip whole turns (they look the same) and limit the speed,
+    // so the minute hand always sweeps and never whirls.
+    let d = goal - m;
+    if (Math.abs(d) > 1) { m += Math.trunc(d); d = goal - m; }
+    m += reduce ? d : clamp(d * k, -dt * 0.9, dt * 0.9);
+    f += (goal - f) * k;
     y += (goalY - y) * k;
     px += (mx - px) * 0.05;
     py += (my - py) * 0.05;
 
-    // The whole dial leans slowly as you go, which slides light along the steel.
-    const sway = reduce ? 0 : Math.sin(y * 0.0011);
-    clock.rotation.set(-0.3 + sway * 0.1 + py * 0.08, 0.3 + sway * 0.07 + px * 0.1, 0);
+    // Opening shot: the light comes up while the view eases back to its place.
+    const t = (now - opened) / 1000;
+    const settle = reduce ? 0 : Math.pow(1 - clamp(t / 4.5, 0, 1), 3);
+    scene.environmentIntensity = reduce ? 1 : clamp(t / 2.4, 0, 1);
+    clock.scale.setScalar(base * (1 + settle * 0.3));
 
-    hands.forEach((h, i) => {
-      const a = (f - i) * step; // the next project waits below and rises with the text
-      h.g.rotation.z = a;
-      const on = projects ? Math.max(0, 1 - Math.abs(f - i) / 0.75) : 0;
-      const lit = on * on * (3 - 2 * on);
-      h.lumeMat.color.copy(LUME_REST).lerp(LUME, lit);
-      h.haloMat.opacity = lit;
+    // The clock leans a little with the scroll and the cursor, and the room turns
+    // slowly around it, so light keeps gliding across the metal.
+    const sway = reduce ? 0 : Math.sin(y * 0.0011);
+    clock.rotation.set(-0.26 - settle * 0.3 + sway * 0.09 + py * 0.07, 0.26 + settle * 0.35 + sway * 0.06 + px * 0.09, 0);
+    if (!reduce) scene.environmentRotation.set(Math.sin(t * 0.13) * 0.12, Math.sin(t * 0.21 + y * 0.0009) * 0.42, 0);
+
+    minute.rotation.z = -m * TURN;
+    hour.rotation.z = TURN / 4 - ((f + 1.25) / 12) * TURN; // a quarter past, as the minute hand says
+    second.rotation.z = TURN / 4 - ((reduce ? 10 : seconds) / 60) * TURN;
+
+    // Light up the hand and the numeral while a project is being read.
+    const inList = projects > 0 && f > -0.4 && f < projects - 0.6;
+    const near = inList ? clamp(1 - Math.abs(m - Math.round(m)) / 0.2, 0, 1) : 0;
+    const lit = near * near * (3 - 2 * near);
+    minuteMat.emissiveIntensity = lit * 0.55;
+    halo.material.opacity = lit * 0.8;
+    numerals.forEach((mat, i) => {
+      const goalLit = inList && i === (Math.round(f) + 1) % 12 ? clamp(1 - Math.abs(f - Math.round(f)) / 0.45, 0, 1) : 0;
+      mat.emissiveIntensity = goalLit * 0.85;
     });
-    minute.g.rotation.z = 0.95 - y * 0.0034;
-    hour.g.rotation.z = -0.62 - (y * 0.0034) / 12;
     renderer.render(scene, camera);
   }
 
@@ -215,6 +277,6 @@ export function startClock(canvas, projects, reading, reduce) {
     }, { passive: true });
   }
   size();
-  frame();
+  requestAnimationFrame(frame);
   canvas.classList.add('ready');
 }

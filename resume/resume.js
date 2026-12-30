@@ -142,12 +142,14 @@ import { loadDetails } from './details.js';
   // keeps turning through the rest of the page too.
   let items = [];
   function reading() {
-    if (!items.length) return window.scrollY / 320;
+    // The top of the page is ten past twelve, with both hands in view.
+    const START = -13 / 12;
+    if (!items.length) return START + window.scrollY / 700;
     const line = window.innerHeight / 2;
     const mid = items.map((n) => { const b = n.getBoundingClientRect(); return b.top + b.height / 2; });
     const last = mid.length - 1;
     const gap = last > 0 ? (mid[last] - mid[0]) / last : 160;
-    if (line <= mid[0]) return (line - mid[0]) / (gap * 1.6);
+    if (line <= mid[0]) return START * (1 - window.scrollY / Math.max(1, window.scrollY + mid[0] - line));
     for (let i = 1; i <= last; i++) {
       if (line <= mid[i]) return i - 1 + (line - mid[i - 1]) / (mid[i] - mid[i - 1]);
     }
