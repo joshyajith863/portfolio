@@ -135,9 +135,9 @@
   window.addEventListener('resize', highlight);
 
   // The clock is decoration: if 3D isn't available, the resume still stands.
-  function clock(names) {
+  function clock(count) {
     import('./clock.js')
-      .then((m) => m.startClock($('clock'), names, reading, reduce))
+      .then((m) => m.startClock($('clock'), count, reading, reduce))
       .catch((err) => console.warn('Clock not available:', err));
   }
 
@@ -154,13 +154,13 @@
         list.replaceChildren(el('li', 'muted', 'No public projects yet.'));
         note.textContent = 'Live from GitHub';
         note.classList.add('ok');
-        clock([]);
+        clock(0);
         return;
       }
       renderList(projects);
       items = [...list.querySelectorAll('.proj')];
       highlight();
-      clock(projects.map((r) => pretty(r.name)));
+      clock(projects.length);
       note.textContent = 'Live from GitHub';
       note.classList.add('ok');
     })
@@ -174,6 +174,6 @@
       li.append(a);
       list.replaceChildren(li);
       $('ghStats').textContent = 'Not available right now.';
-      clock([]);
+      clock(0);
     });
 })();

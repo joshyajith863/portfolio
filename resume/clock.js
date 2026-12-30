@@ -6,13 +6,12 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, BoxGeometry,
   RingGeometry, CircleGeometry, CylinderGeometry, SphereGeometry, BufferGeometry,
   Float32BufferAttribute, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture,
-  PMREMGenerator, Color, AdditiveBlending, DoubleSide, BackSide, SRGBColorSpace,
+  PMREMGenerator, Color, AdditiveBlending, DoubleSide, BackSide,
   ACESFilmicToneMapping, InstancedMesh, Object3D,
 } from './vendor/three.js';
 
 const LUME = new Color('#7dffd0');
 const LUME_REST = new Color('#1d5c49');
-const STEEL_TEXT = new Color('#59626a');
 const FOV = 28;
 
 // A dark room with a few long softboxes, the way watches are photographed. This
@@ -67,27 +66,8 @@ function softGlow() {
   return new CanvasTexture(c);
 }
 
-function nameTexture(text) {
-  const c = document.createElement('canvas');
-  const x = c.getContext('2d');
-  const font = '64px "Instrument Serif", serif';
-  x.font = font;
-  c.width = Math.ceil(x.measureText(text).width) + 16;
-  c.height = 88;
-  x.font = font;
-  x.fillStyle = '#fff';
-  x.textBaseline = 'middle';
-  x.fillText(text, 8, 46);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
-  return { t, ratio: c.width / c.height };
-}
-
-// names: project names. reading(): which one is being read, as a fraction.
-export async function startClock(canvas, names, reading, reduce) {
-  await document.fonts.load('64px "Instrument Serif"').catch(() => {});
-
+// projects: how many there are. reading(): which one is being read, as a fraction.
+export function startClock(canvas, projects, reading, reduce) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
@@ -161,21 +141,9 @@ export async function startClock(canvas, names, reading, reduce) {
   }
 
   // One slim hand per project (or twelve plain ones if GitHub is unreachable).
-  const count = names.length || 12;
+  const count = projects || 12;
   const step = (Math.PI * 2) / count;
-  const hands = Array.from({ length: count }, (_, i) => {
-    const h = makeHand(0.375, 0.0135, 0.03, 0.12);
-    if (names[i]) {
-      const { t, ratio } = nameTexture(names[i]);
-      const height = Math.min(0.05, 0.32 / ratio);
-      h.nameMat = new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: STEEL_TEXT.clone() });
-      h.name = new Mesh(plane, h.nameMat);
-      h.name.scale.set(height * ratio, height, 1);
-      h.name.position.set(0.405 + (height * ratio) / 2, 0, 0.012);
-      h.g.add(h.name);
-    }
-    return h;
-  });
+  const hands = Array.from({ length: count }, () => makeHand(0.375, 0.0135, 0.03, 0.12));
 
   const hour = makeHand(0.25, 0.034, 0.062, 0.2);
   const minute = makeHand(0.36, 0.025, 0.094, 0.2);
@@ -202,7 +170,6 @@ export async function startClock(canvas, names, reading, reduce) {
     camera.updateProjectionMatrix();
     clock.scale.setScalar(h * (phone ? 0.46 : 0.72));
     clock.position.x = -w / 2; // the centre rides on the left edge
-    hands.forEach((n) => { if (n.name) n.name.visible = !phone; });
     dirty = true;
   }
 
@@ -230,11 +197,10 @@ export async function startClock(canvas, names, reading, reduce) {
     hands.forEach((h, i) => {
       const a = (f - i) * step; // the next project waits below and rises with the text
       h.g.rotation.z = a;
-      const on = names.length ? Math.max(0, 1 - Math.abs(f - i) / 0.75) : 0;
+      const on = projects ? Math.max(0, 1 - Math.abs(f - i) / 0.75) : 0;
       const lit = on * on * (3 - 2 * on);
       h.lumeMat.color.copy(LUME_REST).lerp(LUME, lit);
       h.haloMat.opacity = lit;
-      if (h.nameMat) h.nameMat.color.copy(STEEL_TEXT).lerp(LUME, lit);
     });
     minute.g.rotation.z = 0.95 - y * 0.0034;
     hour.g.rotation.z = -0.62 - (y * 0.0034) / 12;
