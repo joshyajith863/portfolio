@@ -3,16 +3,21 @@
 A clean one-page portfolio: a sticky menu, compact sections that scroll like a
 normal web page, and a gentle fade as content comes into view.
 
-- Plain HTML, CSS and JavaScript. No build step, no dependencies.
+- Plain HTML, CSS and JavaScript. No build step.
 - Fonts (Instrument Serif and Inter, SIL Open Font License) are self-hosted in `fonts/`.
 - With reduced motion turned on, or without JavaScript, everything simply shows.
 
 ## Resume
 
-`resume/` is a white resume page with a 3D clock behind it. Its projects are fetched
-live from the GitHub API in the visitor's browser (public repos, newest first, no
-forks, up to 12), one clock hand per project. To change what a project says, edit
-its description, topics or website on GitHub.
+`resume/` is a black resume page with a 3D watch dial behind it as a watermark, its
+right half coming out of the left edge of the screen. Projects are fetched live from
+the GitHub API in the visitor's browser (public repos, newest first, no forks, up to
+12), one hand each. To change what a project says, edit its description, topics or
+website on GitHub.
+
+- `resume/resume.js`: GitHub data and the project list
+- `resume/clock.js`: the 3D clock (colours, sizes and speed)
+- `resume/vendor/three.js`: a subset of three.js (MIT License)
 
 ## Edit
 

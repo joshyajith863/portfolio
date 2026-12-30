@@ -5,26 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ajith Joshy · Resume</title>
   <meta name="description" content="Resume of Ajith Joshy, a developer in Kerala, India, building AI, deep learning and trading tools.">
-  <meta name="theme-color" content="#fbfaf8">
+  <meta name="theme-color" content="#000000">
   <link rel="preload" href="../fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23fff' stroke='%23161110'/%3E%3Cpath d='M8 8V3M8 8l3 2' stroke='%23d0141a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23000' stroke='%238b959d'/%3E%3Cpath d='M8 8V3M8 8l3 2' stroke='%237dffd0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="resume.css">
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
 
-  <!-- The 3D clock. resume.js gives it one hand per GitHub project. -->
-  <div class="clock" id="clock" aria-hidden="true">
-    <div class="dial" id="dial">
-      <div class="rim"></div>
-      <div class="face" id="face"></div>
-      <div class="deco hour" id="hourHand"></div>
-      <div class="deco minute" id="minuteHand"></div>
-      <div class="hands" id="hands"></div>
-      <div class="hub"></div>
-    </div>
-  </div>
+  <!-- The 3D clock, drawn by clock.js as a watermark behind the page. -->
+  <canvas class="clock" id="clock" aria-hidden="true"></canvas>
 
   <div class="page">
     <header class="head">
@@ -78,6 +69,6 @@
     </footer>
   </div>
 
-  <script src="resume.js"></script>
+  <script type="module" src="resume.js"></script>
 </body>
 </html>
