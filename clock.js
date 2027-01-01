@@ -1,4 +1,4 @@
-// The watermark behind the resume: a large black wall clock whose centre sits on
+// The watermark behind the page: a large black wall clock whose centre sits on
 // the left edge of the screen, so only its right half shows. Roman numerals, brass
 // hands and a brass rim, modelled in 3D.
 //

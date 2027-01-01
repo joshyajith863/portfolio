@@ -1,6 +1,6 @@
 // Slow smoke that fills the black space around the clock and the text. It drifts
 // on its own, swirls around the clock's centre as the page scrolls, and thins out
-// behind the text so the resume stays easy to read.
+// behind the text so the page stays easy to read.
 import { NOISE, makeShader } from './smoke.js';
 
 const FRAG = `

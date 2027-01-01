@@ -1,16 +1,16 @@
 @font-face {
   font-family: "Instrument Serif";
-  src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Instrument Serif";
-  src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+  src: url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
   font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
   font-family: "Inter";
-  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900; font-display: swap;
 }
 
@@ -65,7 +65,7 @@ h2 { font-size: 30px; line-height: 1.1; margin-bottom: 16px; }
 h3 { font-size: 24px; line-height: 1.15; }
 .role { margin-top: 16px; font-size: 18px; color: var(--ink); }
 .contact { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; font-size: 15px; color: var(--muted); }
-.contact li:not(:last-child)::after { content: "·"; margin-left: 12px; color: #4c545b; }
+.contact li:not(:nth-last-child(2), :last-child)::after { content: "·"; margin-left: 12px; color: #4c545b; }
 .contact a { text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color .25s, color .25s; }
 .contact a:hover { color: var(--lume); border-color: var(--lume); }
 .muted { color: var(--muted); }
@@ -233,5 +233,6 @@ h3 { font-size: 24px; line-height: 1.15; }
   .contact a { border: 0; }
   .contact { max-width: none; font-size: 12px; }
   .paper { display: inline; }
+  .contact li:nth-last-child(2)::after { content: none; }
   .foot { margin-top: 24px; }
 }

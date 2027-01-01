@@ -163,7 +163,7 @@ import { loadDetails } from './details.js';
   window.addEventListener('scroll', () => requestAnimationFrame(highlight), { passive: true });
   window.addEventListener('resize', highlight);
 
-  // The clock is decoration: if 3D isn't available, the resume still stands.
+  // The clock is decoration: if 3D isn't available, the page still stands.
   function clock(count) {
     import('./clock.js')
       .then((m) => m.startClock($('clock'), count, reading, reduce))
