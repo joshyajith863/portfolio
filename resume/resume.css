@@ -65,7 +65,7 @@ h2 { font-size: 30px; line-height: 1.1; margin-bottom: 16px; }
 h3 { font-size: 24px; line-height: 1.15; }
 .role { margin-top: 16px; font-size: 18px; color: var(--ink); }
 .contact { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; font-size: 15px; color: var(--muted); }
-.contact li + li::before { content: "·"; margin-right: 12px; color: #4c545b; }
+.contact li:not(:last-child)::after { content: "·"; margin-left: 12px; color: #4c545b; }
 .contact a { text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color .25s, color .25s; }
 .contact a:hover { color: var(--lume); border-color: var(--lume); }
 .muted { color: var(--muted); }
